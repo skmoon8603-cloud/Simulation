@@ -122,6 +122,10 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:0 4px 0
 .tip b{font:400 19px 'Black Han Sans',sans-serif;margin-right:6px}.tip .r{display:inline-block;font-size:13px;padding:1px 8px;border-radius:8px;color:#fff;margin-right:6px;vertical-align:2px}
 .tip .st{display:flex;flex-wrap:wrap;gap:2px 12px;margin:4px 0 2px;font-size:13px}.tip .lk{color:var(--red)}
 .card.lock{opacity:.45}
+.cards{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);overflow:visible;scroll-snap-type:none}
+.card{width:auto!important;padding:6px 3px;min-width:0}.card .nm{word-break:keep-all;overflow-wrap:anywhere}
+@media (max-width:420px){.card .nm{font-size:13px;letter-spacing:-.3px}.card svg{width:22px;height:22px}}
+@media (max-height:540px){.card{padding:4px 6px}}
 #hud.folded #info,#hud.folded #tabs,#hud.folded #cards,#hud.folded .hint,#hud.folded .tools>*:not(#tStart):not(.fold){display:none!important}
 #hud.folded .bot{width:auto;margin:0 0 0 auto;padding:6px}
 @media (max-height:540px){.card{flex-direction:row;width:auto;min-height:46px;padding:4px 10px;gap:6px}.card .nm{text-align:left}.cards{padding-bottom:4px}}
