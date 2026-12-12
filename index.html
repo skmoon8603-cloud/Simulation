@@ -106,7 +106,7 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:0 4px 0
 .card{flex:none;width:88px;min-height:78px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;scroll-snap-align:start}
 .card svg{width:26px;height:26px}
 .card .nm{font:800 13px/1.15 "Gothic A1",sans-serif;text-align:center}
-.card .c{font-size:15px}
+.card .c{font-size:15px}.card .fc{font:800 13px 'Gothic A1',sans-serif}
 .card.on{background:var(--gold)!important;color:var(--ink)!important}
 .tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .tools>button{font-size:15px;padding:0 11px}
@@ -133,7 +133,6 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:0 4px 0
   </div>
   <div id="deployUI" class="bot panel">
     <div id="info" class="info"></div>
-    <div id="tabs" class="tabs"></div>
     <div id="cards" class="cards"></div>
     <div class="tools">
       <div class="seg" id="segN"><button data-n="1" class="on">1개</button><button data-n="5">5개</button><button data-n="10">10개</button></div>
@@ -1046,7 +1045,7 @@ function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clear
 const ICON=['M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z','M19 4l-9.5 9.5M15 4h4v4M6.5 12.5l5 5M4 20l3.5-3.5','M5 19L18 6M13 5h6v6M6 4c7 1 13 7 14 14','M12 8a4 4 0 1 0 .01 0M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1','M12 4v16M4 12h16'];
 const icon=(r,c)=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[r]}" fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 function renderTabs(){$('tabs').innerHTML=FACTIONS.map((f,i)=>`<button data-f="${i}" class="${i===facTab?'on':''}">${f}</button>`).join('');}
-function renderCards(){$('cards').innerHTML=IDS.filter(id=>U[id].f===facTab).map(id=>{const d=U[id],ok=avail(id);return `<button class="card${id===selType&&!erase?' on':''}" data-id="${id}" ${ok?'':'disabled'} aria-label="${d.n} ${ROLES[d.r]}">${icon(d.r,FCOL[d.f])}<span class="nm">${d.n}</span><span class="c">${ok?d.cost:'잠김'}</span></button>`;}).join('');}
+function renderCards(){const cl=$('cards'),sl=cl.scrollLeft;requestAnimationFrame(()=>{cl.scrollLeft=sl;});cl.innerHTML=IDS.map(id=>{const d=U[id],ok=avail(id);return `<button class="card${id===selType&&!erase?' on':''}" data-id="${id}" ${ok?'':'disabled'} aria-label="${d.n} ${ROLES[d.r]}">${icon(d.r,FCOL[d.f])}<span class="nm">${d.n}</span><span class="fc" style="color:${FCOL[d.f]}">${FACTIONS[d.f]}</span><span class="c">${ok?d.cost:'잠김'}</span></button>`;}).join('');}
 function infoText(){const d=U[selType];return `${d.n} · ${ROLES[d.r]} · 체력 ${d.hp} · 공격 ${d.dmg}${d.heal?' · 치유 '+d.heal:''}${d.proj||d.chain?' · 사거리 '+d.rng:''} — ${d.ds}`;}
 function info(){const d=U[selType];$('info').innerHTML=erase?'<b>지우개</b> 지울 유닛을 누르세요':`<b>${d.n}</b>${infoText().slice(d.n.length+3)}`;}
 function hudCounts(){
@@ -1078,7 +1077,7 @@ function ui(){
   document.querySelectorAll('#segS button').forEach(b=>{const v=+b.dataset.s;b.classList.toggle('on',v===0?paused:!paused&&v===speed);});
   $('tUnfollow').classList.toggle('hide',!follow);
   $('hint').textContent=follow?`${follow.d.n}(${follow.team?'빨강':'파랑'}) 따라가는 중`:'유닛을 누르면 카메라가 따라가요 · 끌어서 회전 · 두 손가락으로 확대';
-  if(phase==='deploy'){renderTabs();renderCards();info();}
+  if(phase==='deploy'){renderCards();info();}
   hudCounts();
  }
  fitView();
@@ -1132,7 +1131,6 @@ $('bSnd').onclick=toggleSnd;$('hSnd').onclick=toggleSnd;
 $('stBack').onclick=()=>{$('stages').classList.add('hide');ui();};
 $('stGrid').onclick=e=>{const b=e.target.closest('.stg');if(!b||b.disabled)return;audio();startStage(+b.dataset.i);};
 $('hMenu').onclick=()=>{const camp=mode==='camp';showMenu();if(camp)openStages();};
-$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;facTab=+b.dataset.f;renderTabs();renderCards();};
 $('cards').onclick=e=>{const b=e.target.closest('.card');if(!b||b.disabled)return;const id=b.dataset.id;if(id===selType&&!erase&&matchMedia('(max-width:600px)').matches)toast(infoText());selType=id;erase=false;snd('ui');ui();};
 $('segN').onclick=e=>{const b=e.target.closest('button');if(!b)return;batch=+b.dataset.n;ui();};
 $('tErase').onclick=()=>{erase=!erase;ui();};
